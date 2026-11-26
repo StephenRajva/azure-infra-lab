@@ -1,0 +1,7 @@
+// CPU and memory trend from the data collection rule (5-minute averages, last 24 hours).
+Perf
+| where TimeGenerated > ago(24h)
+| where (ObjectName == "Processor" and CounterName == "% Processor Time")
+     or (ObjectName == "Memory" and CounterName == "% Used Memory")
+| summarize AvgValue = avg(CounterValue) by bin(TimeGenerated, 5m), Computer, CounterName
+| render timechart

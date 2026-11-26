@@ -1,0 +1,6 @@
+// Is the VM (Azure Monitor Agent) still reporting? Flags machines silent for > 10 minutes.
+Heartbeat
+| summarize LastHeartbeat = max(TimeGenerated) by Computer, OSType, Category
+| extend MinutesSinceLastHeartbeat = datetime_diff('minute', now(), LastHeartbeat)
+| extend Status = iff(MinutesSinceLastHeartbeat > 10, "INVESTIGATE", "OK")
+| order by MinutesSinceLastHeartbeat desc

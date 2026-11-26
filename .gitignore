@@ -1,0 +1,17 @@
+# Deployment outputs and local secrets
+deployment-outputs.json
+*.parameters.local.json
+*.local.bicepparam
+.env
+*.pem
+id_rsa*
+id_ed25519*
+
+# Compiled ARM templates (Bicep is the source of truth)
+infra/**/*.json
+!bicepconfig.json
+
+# OS / editor
+.DS_Store
+.vscode/
+*.swp

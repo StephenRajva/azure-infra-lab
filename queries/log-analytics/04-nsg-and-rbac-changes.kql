@@ -1,0 +1,6 @@
+// Change audit: who modified NSG rules or role assignments, and whether it succeeded.
+AzureActivity
+| where TimeGenerated > ago(30d)
+| where OperationNameValue has_any ("MICROSOFT.NETWORK/NETWORKSECURITYGROUPS", "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS")
+| project TimeGenerated, Caller, OperationNameValue, ActivityStatusValue, ResourceGroup, _ResourceId
+| order by TimeGenerated desc

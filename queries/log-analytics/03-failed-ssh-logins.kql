@@ -1,0 +1,8 @@
+// Failed SSH attempts from syslog (auth/authpriv). Useful when triaging security alerts.
+Syslog
+| where TimeGenerated > ago(7d)
+| where Facility in ("auth", "authpriv")
+| where SyslogMessage has_any ("Failed password", "Invalid user", "authentication failure")
+| extend SourceIp = extract(@"from (\d{1,3}(?:\.\d{1,3}){3})", 1, SyslogMessage)
+| summarize Attempts = count() by bin(TimeGenerated, 1h), HostName, SourceIp
+| order by Attempts desc

@@ -1,0 +1,7 @@
+// Azure Resource Graph (run in Resource Graph Explorer or `az graph query -q "<query>"`).
+// Inventory of lab resources and any resource missing the owner tag.
+resources
+| where resourceGroup =~ "rg-azlab-lab"
+| extend owner = tostring(tags.owner), environment = tostring(tags.environment)
+| project name, type, location, owner, environment, missingOwnerTag = isempty(owner)
+| order by type asc

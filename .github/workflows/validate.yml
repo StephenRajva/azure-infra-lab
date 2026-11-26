@@ -1,0 +1,37 @@
+name: validate-bicep
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Bicep CLI
+        run: |
+          curl -sSLo bicep https://github.com/Azure/bicep/releases/latest/download/bicep-linux-x64
+          chmod +x bicep
+          sudo mv bicep /usr/local/bin/bicep
+          bicep --version
+
+      - name: Build templates
+        run: bicep build infra/main.bicep --stdout > /dev/null
+
+      - name: Lint templates
+        run: |
+          bicep lint infra/main.bicep
+          for f in infra/modules/*.bicep; do bicep lint "$f"; done
+
+      - name: Build parameter file (dummy values, no secrets)
+        env:
+          AZLAB_ALERT_EMAIL: ci@example.com
+          AZLAB_SSH_PUBLIC_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICI-placeholder ci
+          AZLAB_ADMIN_IP: 203.0.113.10/32
+        run: bicep build-params infra/main.bicepparam --stdout > /dev/null
